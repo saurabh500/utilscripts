@@ -8,7 +8,7 @@ services:
     env_file:
       - .env
     volumes:
-      - ./data:/data
+      - gmail-backup-data:/data
     dns:
       - 8.8.8.8
     # Keep-all mode is the default (no --mirror): mail deleted in Gmail
@@ -29,3 +29,16 @@ services:
       - "[Gmail]/All Mail"
       - --path
       - /data
+      - --multi-fetch-size
+      - "50"
+      - --download-strategy
+      - delay
+
+volumes:
+  gmail-backup-data:
+    name: gmail-backup-photobackup-data
+    driver: local
+    driver_opts:
+      type: nfs
+      o: addr=10.0.0.3,nfsvers=4.2,rw,hard
+      device: ":/mnt/photobackup/gmail-backup"

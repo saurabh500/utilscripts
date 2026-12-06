@@ -1,6 +1,6 @@
 # Gmail backup (headless, Docker)
 
-Backs up a Gmail account to local mbox files on the home server using
+Backs up a Gmail account to NFS-hosted mbox files using
 [imap-backup](https://github.com/joeyates/imap-backup) (`ghcr.io/joeyates/imap-backup:latest`).
 No config file, no GUI, no secrets in this repo.
 
@@ -8,8 +8,12 @@ No config file, no GUI, no secrets in this repo.
   each label folder too would store the same message several times.
 - Keep-all mode (the default): mail deleted in Gmail stays in the local
   backup. Later runs only fetch what's new.
-- Mail lands in `./data/` as standard mbox files. Read them offline in
-  Thunderbird (import the mbox files) or MailStore Home.
+- Mail lands on `10.0.0.3:/mnt/photobackup/gmail-backup` as standard mbox files.
+  Read them
+  offline in Thunderbird (import the mbox files) or MailStore Home.
+- Docker mounts the NFS directory directly at `/data` using a named volume.
+  If NFS cannot be mounted, the container cannot start; there is no local
+  storage fallback.
 
 ## Setup (on the home server)
 
@@ -24,7 +28,9 @@ No config file, no GUI, no secrets in this repo.
    ```
 3. Fill in `.env` with your Gmail address and the app password. `.env` is
    git-ignored and is the only place the password lives.
-4. Make the runner executable and do a first backup:
+4. Ensure `10.0.0.3:/mnt/photobackup/gmail-backup` exists, is writable by the
+   configured UID/GID, and is exported to this host. Make the runner
+   executable and do a first backup:
    ```sh
    chmod +x run-backup.sh
    ./run-backup.sh
@@ -41,7 +47,8 @@ crontab from the repo with `../crons/restorecron.sh`, or add the line by hand:
 
 ## Verify before trusting it
 
-Check that `./data/` is roughly the size of your Gmail storage usage, then
+Check that `/mnt/photobackup/gmail-backup/` on the NFS server is roughly the
+size of your Gmail storage usage, then
 open one of the mbox files in Thunderbird and spot-check messages and
 attachments. Only delete mail in Gmail after the backup checks out.
 
