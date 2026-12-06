@@ -1,2 +1,3 @@
 */10 * * * * /home/saurabh/utilscripts/homeserver/updatessh/updatesshfromgh.sh >> $HOME/update-ssh-keys.log 2>&1
 
+0 2 * * * /home/saurabh/utilscripts/homeserver/gmail-backup/run-backup.sh >> $HOME/gmail-backup.log 2>&1

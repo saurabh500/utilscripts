@@ -1,0 +1,31 @@
+name: gmail-backup
+
+services:
+  gmail-backup:
+    container_name: gmail-backup
+    image: ghcr.io/joeyates/imap-backup:latest
+    user: "${UID:-1000}:${GID:-1000}"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/data
+    dns:
+      - 8.8.8.8
+    # Keep-all mode is the default (no --mirror): mail deleted in Gmail
+    # stays in the local backup. Only "[Gmail]/All Mail" is backed up,
+    # which holds every message; backing up each label folder too would
+    # store the same message several times.
+    command:
+      - imap-backup
+      - single
+      - backup
+      - --email
+      - ${GMAIL_EMAIL}
+      - --password-environment-variable
+      - GMAIL_APP_PASSWORD
+      - --server
+      - imap.gmail.com
+      - --folder
+      - "[Gmail]/All Mail"
+      - --path
+      - /data
